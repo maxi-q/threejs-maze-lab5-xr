@@ -1,0 +1,15 @@
+{
+  "name": "threejs-maze-lab5-xr",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ЛР5: обычный вид и XR от первого лица, датчики взгляда и экранный джойстик",
+  "scripts": {
+    "start": "node server.mjs --open",
+    "dev": "node server.mjs",
+    "phone": "node server.mjs --lan --open",
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/architecture.test.mjs tests/game.test.mjs tests/joystick.test.mjs tests/xr.test.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

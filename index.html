@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f8fb">
+    <meta name="description" content="Проведите круг через лабиринт, не касаясь стен.">
+    <title>Лабиринт · ЛР5 XR</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <main class="game" id="game" data-mode="mouse" data-view="normal">
+      <header class="header">
+        <div class="heading">
+          <span class="eyebrow">ЛР5 · обзор и движение</span>
+          <h1>Лабиринт<span class="title-dot" aria-hidden="true">.</span></h1>
+        </div>
+        <div class="instruments">
+          <div class="stat">
+            <span class="stat-label">Время</span>
+            <output id="timer" aria-label="Время попытки">00:00.0</output>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Попытка</span>
+            <output id="attempt" aria-label="Номер попытки">01</output>
+          </div>
+          <button type="button" id="restart-button" class="restart-button" disabled>Повторить попытку</button>
+          <button id="sound-toggle" class="sound-button" type="button" aria-label="Выключить звук" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+              <path class="sound-waves" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>
+              <path class="sound-cross" d="m16 9 6 6m0-6-6 6"/>
+            </svg>
+            <span id="sound-label">Звук вкл</span>
+          </button>
+        </div>
+      </header>
+      <div class="view-bar" role="tablist" aria-label="Вид игры">
+        <button type="button" id="normal-tab" role="tab" aria-selected="true" aria-controls="board">Обычный вид</button>
+        <button type="button" id="xr-tab" role="tab" aria-selected="false" aria-controls="board">XR</button>
+      </div>
+      <aside class="xr-notice" aria-label="Обзор в XR">
+        <p id="sensor-status" role="status">Поворот телефона управляет взглядом.</p>
+        <button type="button" id="sensor-button">Включить датчики</button>
+      </aside>
+      <div class="control-bar">
+        <div class="mode-switch" role="group" aria-label="Способ управления">
+          <button type="button" id="mode-mouse" aria-pressed="true">Мышь</button>
+          <button type="button" id="mode-buttons" aria-pressed="false">Клавиши</button>
+          <button type="button" id="mode-joystick" aria-pressed="false">Джойстик</button>
+        </div>
+        <button type="button" id="overview-toggle" class="overview-button" aria-pressed="false" hidden>Вся карта</button>
+      </div>
+      <section class="play-area" aria-label="Игровая область">
+        <div id="board" class="board" data-state="loading" role="tabpanel" aria-labelledby="normal-tab">
+          <div id="viewport" class="viewport"></div>
+          <span id="start-marker" class="zone-label" aria-hidden="true">СТАРТ</span>
+          <span id="finish-marker" class="zone-label" aria-hidden="true">ФИНИШ</span>
+          <button id="start-trigger" class="start-trigger" type="button" aria-label="Начать попытку" disabled>
+            <span class="sr-only">Нажмите на круг, чтобы начать</span>
+          </button>
+          <div id="result" class="result-overlay" hidden>
+            <section class="result-card" role="dialog" aria-modal="true" aria-labelledby="result-title" aria-describedby="result-description">
+              <div class="result-icon" aria-hidden="true"></div>
+              <span id="result-kicker" class="result-kicker">Попытка завершена</span>
+              <h2 id="result-title">Касание стены</h2>
+              <p id="result-description">Следующую попытку можно начать с синей площадки.</p>
+              <div class="result-time">
+                <span>Время попытки</span>
+                <output id="result-clock">00:00.0</output>
+              </div>
+              <button id="retry" class="retry-button" type="button">Повторить</button>
+            </section>
+          </div>
+          <div id="load-error" class="load-error" role="alert" hidden>
+            <h2>Не удалось открыть игру</h2>
+            <p id="load-error-text">Попробуйте обновить страницу.</p>
+          </div>
+        </div>
+      </section>
+      <section id="direction-panel" class="direction-panel" aria-label="Управление кругом" hidden>
+        <div class="start-panel">
+          <button type="button" id="start-button" class="start-button">Начать</button>
+          <p id="control-help">Один тап — одна клетка. Удерживайте для движения.</p>
+        </div>
+        <div id="direction-pad" class="direction-pad" aria-label="Направления">
+          <button type="button" data-direction="up" aria-label="Вверх">↑</button>
+          <button type="button" data-direction="left" aria-label="Влево">←</button>
+          <span class="pad-center" aria-hidden="true">WASD</span>
+          <button type="button" data-direction="right" aria-label="Вправо">→</button>
+          <button type="button" data-direction="down" aria-label="Вниз">↓</button>
+        </div>
+        <div id="joystick" class="joystick" role="group" aria-label="Экранный джойстик" aria-describedby="control-help" aria-disabled="true" data-active="false" hidden>
+          <span class="joystick-axis joystick-axis-x" aria-hidden="true"></span>
+          <span class="joystick-axis joystick-axis-y" aria-hidden="true"></span>
+          <span id="joystick-thumb" class="joystick-thumb" aria-hidden="true"></span>
+        </div>
+      </section>
+      <footer class="footer">
+        <p id="status" class="status" aria-live="polite">Загружаем лабиринт…</p>
+        <div class="legend" aria-label="Обозначения">
+          <span><i class="legend-circle" aria-hidden="true"></i>Ваш круг</span>
+          <span><i class="legend-finish" aria-hidden="true"></i>Финиш</span>
+        </div>
+      </footer>
+    </main>
+    <div id="audio-assets" hidden>
+      <audio id="audio-click" preload="auto" src="./assets/audio/click.ogg"></audio>
+      <audio id="audio-wall" preload="auto" src="./assets/audio/wood1.ogg"></audio>
+      <audio id="audio-win" preload="auto" src="./assets/audio/twinkle1.ogg"></audio>
+    </div>
+    <noscript>Для игры необходимо включить JavaScript в браузере.</noscript>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+/dist/
+/node_modules/
+*.zip
+*.log
+~$*.docx
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
